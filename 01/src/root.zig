@@ -4,7 +4,7 @@ const Io = std.Io;
 
 /// Reading a file using a std.Io interface, with a std.mem.Allocator interface
 /// This reads the entire contents of the file into memory.
-pub fn file_read(io: std.Io, allocator: std.mem.Allocator, filename: []const u8) !void
+pub fn file_read(io: std.Io, allocator: std.mem.Allocator, filename: []const u8) ![]const u8
 {
   const cwd = std.Io.Dir.cwd();
   const file = try cwd.openFile(io, filename, .{ .mode = .read_only });
@@ -19,12 +19,23 @@ pub fn file_read(io: std.Io, allocator: std.mem.Allocator, filename: []const u8)
   var fr = file.reader(io, buffer);
 
   const fr_buffer = try allocator.alloc(u8, filesize);
-  defer allocator.free(fr_buffer);
+  //defer allocator.free(fr_buffer);
   fr.interface.readSliceAll(fr_buffer) catch |err| {
     std.log.err("read failed: {}", .{ err });
   };
+  return fr_buffer;
+  //std.debug.print("{s}\n", .{fr_buffer});
+}
 
-  std.debug.print("{s}\n", .{fr_buffer});
+pub fn newlines_count(stream: []const u8) usize
+{
+  var result: usize = 0;
+  for (stream) |c| {
+    if (std.ascii.isDigit(c)) {
+      result += 1;
+    }
+  }
+  return result;
 }
 
 test "testing file_read()" {
