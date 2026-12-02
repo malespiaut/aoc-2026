@@ -7,7 +7,7 @@ pub fn main(init: std.process.Init) !void {
     defer init.gpa.free(input);
 
     // Tokenize the list of numbers
-    var nums = std.mem.tokenizeAny(u8, input, "\n");
+    var nums = std.mem.tokenizeScalar(u8, std.mem.trim(u8, input, "\r"), '\n');
 
     // Creating an ArrayList to dynamically store the interger values, because
     // I do not know the size of the array in advance
