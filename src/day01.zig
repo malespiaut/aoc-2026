@@ -2,11 +2,6 @@ const std = @import("std");
 //const _01 = @import("_01");
 
 pub fn main(init: std.process.Init) !void {
-  // Get the allocator
-  var gpa = std.heap.DebugAllocator(.{}){};
-  defer _ = gpa.deinit();
-  const allocator = gpa.allocator();
-
   // Read the content of the text file to an allocated array
   const input = try std.Io.Dir.cwd().readFileAlloc(init.io, "data/day01_input.txt", init.gpa, .unlimited);
   defer init.gpa.free(input);
@@ -17,27 +12,27 @@ pub fn main(init: std.process.Init) !void {
   // Creating an ArrayList to dynamically store the interger values, because
   // I do not know the size of the array in advance
   var nums_value: std.ArrayList(u64) = .empty;
-  defer nums_value.deinit(allocator);
+  defer nums_value.deinit(init.gpa);
 
   while (nums.next()) |token|
   {
     const val: u64 = try std.fmt.parseInt(u64, token, 10);
-    try nums_value.append(allocator, val);
+    try nums_value.append(init.gpa, val);
   }
 
   // I use a haskmap to count the occurences of a number in the list
   var map: std.array_hash_map.Auto(u64, u64) = .empty;
-  defer map.deinit(allocator);
+  defer map.deinit(init.gpa);
 
   for (nums_value.items) |item|
   {
     if (map.get(item)) |temp|
     {
-      try map.put(allocator, item, temp + 1);
+      try map.put(init.gpa, item, temp + 1);
     }
     else
     {
-      try map.put(allocator, item, 1);
+      try map.put(init.gpa, item, 1);
     }
   }
 
