@@ -16,6 +16,18 @@ pub fn numbers_get(input: []u8, gpa: std.mem.Allocator) !std.ArrayList(u64) {
     return result;
 }
 
+pub fn occurences_hashmap_get(values: std.array_list.Aligned(u64, null), gpa: std.mem.Allocator) !std.AutoArrayHashMapUnmanaged(u64, u64) {
+    // I use a hashmap to count the occurences of a number in the list
+    var map: std.array_hash_map.Auto(u64, u64) = .empty;
+
+    for (values.items) |item| {
+        const entry = try map.getOrPutValue(gpa, item, 0);
+        entry.value_ptr.* += 1;
+    }
+
+    return map;
+}
+
 pub fn main(init: std.process.Init) !void {
     // Read the content of the text file to an allocated array
     const input = try std.Io.Dir.cwd().readFileAlloc(init.io, "data/day01_input.txt", init.gpa, .unlimited);
@@ -25,17 +37,8 @@ pub fn main(init: std.process.Init) !void {
     defer values.deinit(init.gpa);
     if (values.items.len < 3) return error.NotEnoughValues;
 
-    // I use a hashmap to count the occurences of a number in the list
-    var map: std.array_hash_map.Auto(u64, u64) = .empty;
+    var map = try occurences_hashmap_get(values, init.gpa);
     defer map.deinit(init.gpa);
-
-    for (values.items) |item| {
-        if (map.get(item)) |temp| {
-            try map.put(init.gpa, item, temp + 1);
-        } else {
-            try map.put(init.gpa, item, 1);
-        }
-    }
 
     // Find the three most frequent numbers
     const ValuesSortContext = struct {
