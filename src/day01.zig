@@ -1,30 +1,35 @@
 const std = @import("std");
 
-pub fn main(init: std.process.Init) !void {
-    // Read the content of the text file to an allocated array
-    const input = try std.Io.Dir.cwd().readFileAlloc(init.io, "data/day01_input.txt", init.gpa, .unlimited);
-    defer init.gpa.free(input);
-
+pub fn numbers_get(input: []u8, gpa: std.mem.Allocator) !std.ArrayList(u64) {
     // Tokenize the list of numbers
     var nums = std.mem.tokenizeScalar(u8, std.mem.trim(u8, input, "\r"), '\n');
 
     // Creating an ArrayList to dynamically store the integer values, because
     // I do not know the size of the array in advance
-    var nums_value: std.ArrayList(u64) = .empty;
-    defer nums_value.deinit(init.gpa);
+    var result: std.ArrayList(u64) = .empty;
 
     while (nums.next()) |token| {
         const val: u64 = try std.fmt.parseInt(u64, token, 10);
-        try nums_value.append(init.gpa, val);
+        try result.append(gpa, val);
     }
 
-    if (nums_value.items.len < 3) return error.NotEnoughValues;
+    return result;
+}
+
+pub fn main(init: std.process.Init) !void {
+    // Read the content of the text file to an allocated array
+    const input = try std.Io.Dir.cwd().readFileAlloc(init.io, "data/day01_input.txt", init.gpa, .unlimited);
+    defer init.gpa.free(input);
+
+    var values = try numbers_get(input, init.gpa);
+    defer values.deinit(init.gpa);
+    if (values.items.len < 3) return error.NotEnoughValues;
 
     // I use a hashmap to count the occurences of a number in the list
     var map: std.array_hash_map.Auto(u64, u64) = .empty;
     defer map.deinit(init.gpa);
 
-    for (nums_value.items) |item| {
+    for (values.items) |item| {
         if (map.get(item)) |temp| {
             try map.put(init.gpa, item, temp + 1);
         } else {
