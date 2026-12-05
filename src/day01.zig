@@ -1,5 +1,4 @@
 const std = @import("std");
-//const _01 = @import("_01");
 
 pub fn main(init: std.process.Init) !void {
     // Read the content of the text file to an allocated array
@@ -9,7 +8,7 @@ pub fn main(init: std.process.Init) !void {
     // Tokenize the list of numbers
     var nums = std.mem.tokenizeScalar(u8, std.mem.trim(u8, input, "\r"), '\n');
 
-    // Creating an ArrayList to dynamically store the interger values, because
+    // Creating an ArrayList to dynamically store the integer values, because
     // I do not know the size of the array in advance
     var nums_value: std.ArrayList(u64) = .empty;
     defer nums_value.deinit(init.gpa);
@@ -19,7 +18,9 @@ pub fn main(init: std.process.Init) !void {
         try nums_value.append(init.gpa, val);
     }
 
-    // I use a haskmap to count the occurences of a number in the list
+    if (nums_value.items.len < 3) return error.NotEnoughValues;
+
+    // I use a hashmap to count the occurences of a number in the list
     var map: std.array_hash_map.Auto(u64, u64) = .empty;
     defer map.deinit(init.gpa);
 
@@ -41,21 +42,10 @@ pub fn main(init: std.process.Init) !void {
     };
     map.sort(ValuesSortContext{ .values = map.values() });
 
-    // Print on screen
-    //var it = map.iterator();
-    //while (it.next()) |entry|
-    //{
-    //  std.debug.print("{},{}\n", .{ entry.key_ptr.*, entry.value_ptr.*});
-    //}
-
     // Get the 3 most frequent numbers
     const keys = map.keys();
     const start = keys.len -| 3;
     const last_3_keys = keys[start..];
-
-    //for (last_3_keys) |k| {
-    //  std.debug.print("{d}\n", .{k});
-    //}
 
     // Result
     const result = last_3_keys[0] * last_3_keys[1] * last_3_keys[2];
