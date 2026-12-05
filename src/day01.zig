@@ -28,6 +28,24 @@ pub fn occurences_hashmap_get(values: std.array_list.Aligned(u64, null), gpa: st
     return map;
 }
 
+pub fn hashmap_top3_get(map: *std.AutoArrayHashMapUnmanaged(u64, u64)) ![]u64 {
+    // Find the three most frequent numbers
+    const ValuesSortContext = struct {
+        values: []const u64,
+
+        pub fn lessThan(ctx: @This(), a_index: usize, b_index: usize) bool {
+            return ctx.values[a_index] < ctx.values[b_index];
+        }
+    };
+    map.*.sort(ValuesSortContext{ .values = map.*.values() });
+
+    // Get the 3 most frequent numbers
+    const keys = map.*.keys();
+    const start = keys.len -| 3;
+
+    return keys[start..];
+}
+
 pub fn main(init: std.process.Init) !void {
     // Read the content of the text file to an allocated array
     const input = try std.Io.Dir.cwd().readFileAlloc(init.io, "data/day01_input.txt", init.gpa, .unlimited);
@@ -40,20 +58,7 @@ pub fn main(init: std.process.Init) !void {
     var map = try occurences_hashmap_get(values, init.gpa);
     defer map.deinit(init.gpa);
 
-    // Find the three most frequent numbers
-    const ValuesSortContext = struct {
-        values: []const u64,
-
-        pub fn lessThan(ctx: @This(), a_index: usize, b_index: usize) bool {
-            return ctx.values[a_index] < ctx.values[b_index];
-        }
-    };
-    map.sort(ValuesSortContext{ .values = map.values() });
-
-    // Get the 3 most frequent numbers
-    const keys = map.keys();
-    const start = keys.len -| 3;
-    const last_3_keys = keys[start..];
+    const last_3_keys = try hashmap_top3_get(&map);
 
     // Result
     const result = last_3_keys[0] * last_3_keys[1] * last_3_keys[2];
